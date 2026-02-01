@@ -1,0 +1,37 @@
+{
+  "family": "nanoticket-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "containerDefinitions": [
+    {
+      "name": "nanoticket-api",
+      "image": "REPOSITORY_URI_PLACEHOLDER",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "API_VERSION", "value": "v1" }
+      ],
+      "secrets": [
+        { "name": "POSTGRES_URL", "valueFrom": "arn:aws:secretsmanager:region:acct:secret:postgres" },
+        { "name": "REDIS_URL", "valueFrom": "arn:aws:secretsmanager:region:acct:secret:redis" },
+        { "name": "STRIPE_SECRET", "valueFrom": "arn:aws:secretsmanager:region:acct:secret:stripe" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/nanoticket-api",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

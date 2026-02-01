@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: NanoTicket API
+  version: 0.1.0
+servers:
+  - url: https://api.nanoticket.example.com/v1
+paths:
+  /seckill/{skuId}/reserve:
+    post:
+      summary: Reserve inventory for SKU
+      parameters:
+        - in: path
+          name: skuId
+          required: true
+          schema:
+            type: string
+        - in: header
+          name: X-Correlation-ID
+          schema:
+            type: string
+          required: true
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+          required: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+              required: [userId]
+      responses:
+        '201':
+          description: Reserved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId:
+                    type: string
+                  state:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+        '409':
+          description: Insufficient inventory
+  /orders:
+    post:
+      summary: Create Order after inventory reserve
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                skuId:
+                  type: string
+              required: [userId, skuId]
+      responses:
+        '201':
+          description: Order created
+  /orders/{orderId}/confirm-payment:
+    post:
+      summary: Confirm payment
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                paymentConfirmation:
+                  type: object
+                  properties:
+                    externalId:
+                      type: string
+                    amount:
+                      type: number
+                    currency:
+                      type: string
+                  required: [externalId, amount, currency]
+      responses:
+        '200':
+          description: Payment confirmed
+  /payments/session:
+    post:
+      summary: Create Stripe payment session
+      responses:
+        '201':
+          description: Session created

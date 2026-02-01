@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+coverage/
+backend/node_modules/
+backend/dist/
+.idea/
+.DS_Store
